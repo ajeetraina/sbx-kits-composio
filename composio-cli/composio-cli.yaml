@@ -1,0 +1,59 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+kind: mixin
+displayName: Composio Universal CLI
+description: >-
+  composio — the Composio Universal CLI, installed from the official release
+  archive. Gives a sandboxed agent authenticated discovery and execution of
+  20,000+ tools across 2000+ apps from the terminal, without configuring an
+  MCP server.
+sourceUrl: https://github.com/ComposioHQ/composio
+licenses: [MIT]
+
+# One value drives the install, the enforced pin, the published provide and the tag.
+version: "${{ kit.args.version }}"
+
+args:
+  version:
+    default: "0.6.6"
+    pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+    description: Composio CLI release to install (the @composio/cli@<version> tag)
+    buildArg: COMPOSIO_VERSION
+
+provides: ["composio@${{ kit.args.version }}"]
+
+# No requires. The release is a self-contained bundle unpacked at build time,
+# so the composed runtime needs nothing from the workload beyond the §12
+# platform floor (which every base supplies). Adding e.g. deb/unzip here would
+# wrongly refuse every Alpine/Wolfi/distroless workload the shipped binary runs
+# on perfectly well. The unzip dependency is a BUILD-stage concern only.
+
+capabilities:
+  # Egress for the running CLI. Composio brokers all downstream app calls on its
+  # own servers, so the sandbox only ever talks to composio.dev — the single
+  # wildcard covers api., backend., mcp. and app. subdomains. Keep this tight;
+  # widen only if the CLI is observed reaching another host (telemetry, etc.).
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      runtime:
+        allow:
+          - composio.dev
+          - "*.composio.dev"
+
+  # The Composio account key the CLI reads from the environment. Optional so the
+  # kit still composes for an agent that runs `composio login` interactively.
+  # proxyManaged:false places the real value in the env var the CLI reads; see
+  # the README for the stronger proxy-managed (inject) upgrade path.
+  - type: com.docker.sandbox/credential@1
+    optional: true
+    config:
+      service: composio
+      phase: runtime
+      apiKey:
+        name: COMPOSIO_API_KEY
+        proxyManaged: false
+
+  # Tells the agent the CLI is present and how to drive it.
+  - type: com.docker.sandbox/agent-context@1
+    config:
+      contentFile: ./composio-cli-context.md
