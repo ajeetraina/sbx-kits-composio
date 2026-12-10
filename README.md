@@ -36,8 +36,6 @@ the enforced version check (`release-tag.txt` must match), the published
 ## Build, run, verify
 
 ```sh
-cd composio-cli
-
 # 1. validate the descriptor (fast, no content build)
 docker buildx build . -f composio-cli.yaml --output type=cacheonly
 
@@ -49,7 +47,7 @@ docker buildx build . -f composio-cli.yaml -t composio-cli:0.6.6 \
 kit-tck validate --layout /tmp/composio-cli-layout 0.6.6
 
 # 4. compose onto a workload and run the tool — the check that counts
-sbx run <some-workload> --kit ./composio-cli --detached --name t .
+sbx run <some-workload> --kit . --detached --name t .
 sbx exec t composio --version
 ```
 
