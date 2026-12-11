@@ -1,0 +1,73 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+kind: mixin
+displayName: Composio MCP
+description: >-
+  Registers Composio's hosted MCP server (connect.composio.dev) with a Claude
+  Code workload, giving the agent 2000+ apps' worth of tools over a single MCP
+  endpoint. The Composio API key is injected into the MCP connection by the
+  sandbox credential proxy, so it never touches the agent's environment or disk.
+sourceUrl: https://github.com/ComposioHQ/composio
+licenses: [MIT]
+
+# Config-only mixin: no tool binary is installed, so there is nothing to pin a
+# tool version to and nothing matchable to provide. `version` is this kit's own
+# release number, used only for the image tag.
+version: "0.1.0"
+
+# No requires. The kit targets Claude Code but does not hard-require it: the
+# startup hook probes for `claude` and degrades with an actionable message if a
+# non-Claude workload composes it, rather than refusing to compose at all.
+
+capabilities:
+  # The agent connects to the Composio MCP endpoint at runtime. connect.composio.dev
+  # is listed LITERALLY because the credential inject rule below must find its
+  # domain in the allow list by exact match — a *.composio.dev wildcard does not
+  # satisfy that requirement.
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      runtime:
+        allow:
+          - connect.composio.dev
+          - composio.dev
+          - "*.composio.dev"
+
+  # The Composio account key, injected by the credential proxy into the
+  # X-API-Key header of every request to the MCP endpoint. inject-only (no env
+  # var name), so the real secret lives only in the proxy — never in the agent
+  # env and never in the stored MCP config. Optional so the kit still composes
+  # without a key configured (MCP calls then fail auth until one is set).
+  - type: com.docker.sandbox/credential@1
+    optional: true
+    config:
+      service: composio
+      phase: runtime
+      apiKey:
+        proxyManaged: true
+        inject:
+          - domain: connect.composio.dev
+            header: X-API-Key
+            format: "%s"
+
+  # Register the MCP server with Claude Code on every boot, using Claude's own
+  # CLI so we never hard-code its config path or format. The stored entry
+  # carries NO credential — the proxy adds X-API-Key on the wire (see above).
+  # Folded scalar: no shell escaping needed; && / || are literal text.
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      startup:
+        - description: Register the Composio hosted MCP server with Claude Code
+          command:
+            - sh
+            - -c
+            - >-
+              command -v claude >/dev/null 2>&1 &&
+              claude mcp add-json --scope user composio
+              '{"type":"http","url":"https://connect.composio.dev/mcp"}' &&
+              echo "composio-mcp: registered Composio MCP server with Claude Code" ||
+              echo "composio-mcp: claude CLI not found; MCP server not registered (this kit targets Claude Code workloads)" >&2
+
+  # Tells the agent the Composio MCP tools are available and how to use them.
+  - type: com.docker.sandbox/agent-context@1
+    config:
+      contentFile: ./composio-mcp-context.md
