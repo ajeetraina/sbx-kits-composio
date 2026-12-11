@@ -8,6 +8,33 @@ isolated, egress-controlled microVM.
 
 [composio]: https://github.com/ComposioHQ/composio
 
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph sandbox["sbx microVM (egress-controlled)"]
+        direction TB
+        agent["Workload agent<br/>(Claude Code / Codex / Gemini)"]
+        cli["composio CLI<br/>/opt/composio → /usr/local/bin/composio"]
+        agent -->|invokes| cli
+    end
+
+    subgraph host["Host"]
+        proxy["sbx credential proxy<br/>(COMPOSIO_API_KEY)"]
+    end
+
+    policy{{"network policy<br/>allow: *.composio.dev"}}
+
+    cli -->|outbound| proxy
+    proxy --> policy
+    policy -->|api. / backend. / mcp. / app.| composio["Composio platform<br/>(managed auth)"]
+    composio -->|brokers calls server-side| apps["2000+ apps<br/>20,000+ tools"]
+```
+
+The agent never reaches the target apps directly: the CLI talks only to
+`*.composio.dev`, and Composio brokers every downstream app call server-side
+with its managed auth.
+
 ## What it ships
 
 - The full Composio CLI release bundle at `/opt/composio` (the `composio`
