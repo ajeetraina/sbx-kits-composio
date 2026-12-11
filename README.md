@@ -53,11 +53,13 @@ with sbx's secret manager — the key is never baked into a kit, and the sbx pro
 makes it available to the sandbox at runtime (`sbx run` has no `-e` flag):
 
 ```console
-echo "$COMPOSIO_API_KEY" | sbx secret set -g composio   # -g = all sandboxes
+echo "$COMPOSIO_API_KEY" | sbx secret set composio   # service secrets are global by default
 ```
 
-Running `sbx secret set -g composio` with no piped value prompts you for the key
-interactively instead. Confirm it's stored:
+Running `sbx secret set composio` with no piped value prompts you for the key
+interactively instead. (Older sbx builds used a `-g`/`--global` flag; it is now
+deprecated — global is the default, and `--sandbox` scopes a secret to one
+sandbox.) Confirm it's stored:
 
 ```console
 sbx secret ls
