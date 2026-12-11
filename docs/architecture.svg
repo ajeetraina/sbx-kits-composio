@@ -57,11 +57,13 @@
   <text class="t"  x="412" y="484">registers hosted MCP server with Claude Code</text>
   <text class="mono" x="412" y="508">connect.composio.dev/mcp</text>
 
-  <!-- agent -> kits -->
+  <!-- agent -> cli (straight) -->
   <line x1="470" y1="206" x2="470" y2="280" stroke="#5b6472" stroke-width="1.75" marker-end="url(#arrow)"/>
-  <line x1="470" y1="206" x2="470" y2="430" stroke="#5b6472" stroke-width="1.75" marker-end="url(#arrow)"/>
   <text class="lbl" x="482" y="250">invokes</text>
-  <text class="lbl" x="482" y="420">uses over MCP</text>
+
+  <!-- agent -> mcp (routed down the left gutter so it never crosses the cli box) -->
+  <path d="M430,206 L430,232 L378,232 L378,478 L392,478" fill="none" stroke="#5b6472" stroke-width="1.75" marker-end="url(#arrow)"/>
+  <text class="lbl" text-anchor="middle" transform="rotate(-90 344 350)" x="344" y="350">uses over MCP</text>
 
   <!-- ===================== PROXY GATE ===================== -->
   <rect class="gate" x="892" y="300" width="170" height="150"/>
