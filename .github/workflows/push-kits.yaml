@@ -1,0 +1,60 @@
+name: Publish Kits
+
+# Auto-publish to Docker Hub when a kit changes on main, and allow manual runs.
+on:
+  push:
+    branches: [main]
+    paths:
+      - composio-cli.yaml
+      - composio-cli.dockerfile
+      - composio-cli-context.md
+      - composio-mcp/**
+      - DOCKERHUB.md
+      - scripts/**
+      - .github/workflows/push-kits.yaml
+  workflow_dispatch:
+    inputs:
+      platforms:
+        description: "Target platforms for the kit images"
+        required: false
+        default: "linux/amd64,linux/arm64"
+
+jobs:
+  publish-kits:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      # These are v3 source kits (`# syntax=docker/sandbox-kit:3`), so they are
+      # built and pushed with docker buildx using the descriptor as the build
+      # definition — no sbx install needed. QEMU enables the arm64 half of the
+      # multi-arch build on this amd64 runner.
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Publish kit artifacts
+        env:
+          # The buildx frontend validates each descriptor during the build, so a
+          # bad descriptor fails the job before anything reaches Docker Hub.
+          DOCKERHUB_NAMESPACE: ${{ secrets.DOCKERHUB_USERNAME }}
+          PLATFORMS: ${{ inputs.platforms || 'linux/amd64,linux/arm64' }}
+        run: bash ./scripts/push-kits.sh
+
+      - name: Sync Docker Hub overview page
+        uses: peter-evans/dockerhub-description@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: ${{ secrets.DOCKERHUB_USERNAME }}/sbx-kits-composio
+          readme-filepath: ./DOCKERHUB.md
+          short-description: "Docker Sandboxes mixins adding Composio tools (CLI + hosted MCP)"
