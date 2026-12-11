@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="620" viewBox="0 0 1340 620" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5b6472"/>
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1D63ED"/>
+    </marker>
+  </defs>
+
+  <style>
+    .grp   { fill:#f6f8fc; stroke:#c7d0e0; stroke-width:1.5; rx:14; }
+    .host  { fill:#eef1f6; stroke:#b7c0d0; stroke-width:1.5; rx:14; }
+    .box   { fill:#ffffff; stroke:#1D63ED; stroke-width:1.75; rx:10; }
+    .boxg  { fill:#ffffff; stroke:#7a8699; stroke-width:1.5; rx:10; }
+    .gate  { fill:#1D63ED; stroke:#1448b0; stroke-width:1.5; rx:12; }
+    .cloud { fill:#0b2a52; stroke:#0b2a52; stroke-width:1.5; rx:12; }
+    .t     { fill:#1b2330; font-size:15px; }
+    .tb    { fill:#1b2330; font-size:15px; font-weight:700; }
+    .tw    { fill:#ffffff; font-size:15px; font-weight:700; }
+    .tws   { fill:#dce7ff; font-size:13px; }
+    .lbl   { fill:#5b6472; font-size:12.5px; font-style:italic; }
+    .hd    { fill:#3a4454; font-size:13px; font-weight:700; letter-spacing:.4px; }
+    .mono  { font-family:"SFMono-Regular",Consolas,monospace; fill:#1b2330; font-size:13.5px; }
+  </style>
+
+  <!-- ===================== HOST ===================== -->
+  <rect class="host" x="30" y="120" width="270" height="400"/>
+  <text class="hd" x="50" y="150">YOUR HOST</text>
+
+  <rect class="boxg" x="52" y="172" width="226" height="104"/>
+  <text class="tb" x="68" y="198">sbx run --kit …</text>
+  <text class="mono" x="68" y="222">  …:cli  | …:mcp</text>
+  <text class="mono" x="68" y="244">  claude</text>
+  <text class="lbl" x="68" y="266">launches the sandbox</text>
+
+  <rect class="boxg" x="52" y="360" width="226" height="104"/>
+  <text class="tb" x="68" y="388">sbx secret store</text>
+  <text class="mono" x="68" y="414">COMPOSIO_API_KEY</text>
+  <text class="lbl" x="68" y="444">held on host, never in VM</text>
+
+  <!-- ===================== SANDBOX ===================== -->
+  <rect class="grp" x="360" y="60" width="470" height="500"/>
+  <text class="hd" x="382" y="92">SANDBOX microVM — EGRESS-CONTROLLED</text>
+
+  <rect class="box" x="392" y="120" width="406" height="86"/>
+  <text class="tb" x="412" y="152">Coding agent</text>
+  <text class="t"  x="412" y="178">Claude Code / Codex / Gemini / …</text>
+
+  <rect class="box" x="392" y="280" width="406" height="100"/>
+  <text class="tb" x="412" y="310">composio-cli  (mixin)</text>
+  <text class="t"  x="412" y="334">installs the composio command on PATH</text>
+  <text class="mono" x="412" y="358">/opt/composio → /usr/local/bin/composio</text>
+
+  <rect class="box" x="392" y="430" width="406" height="100"/>
+  <text class="tb" x="412" y="460">composio-mcp  (mixin)</text>
+  <text class="t"  x="412" y="484">registers hosted MCP server with Claude Code</text>
+  <text class="mono" x="412" y="508">connect.composio.dev/mcp</text>
+
+  <!-- agent -> kits -->
+  <line x1="470" y1="206" x2="470" y2="280" stroke="#5b6472" stroke-width="1.75" marker-end="url(#arrow)"/>
+  <line x1="470" y1="206" x2="470" y2="430" stroke="#5b6472" stroke-width="1.75" marker-end="url(#arrow)"/>
+  <text class="lbl" x="482" y="250">invokes</text>
+  <text class="lbl" x="482" y="420">uses over MCP</text>
+
+  <!-- ===================== PROXY GATE ===================== -->
+  <rect class="gate" x="892" y="300" width="170" height="150"/>
+  <text class="tw"  x="912" y="332">sbx credential</text>
+  <text class="tw"  x="912" y="354">proxy</text>
+  <text class="tws" x="912" y="384">+ network policy</text>
+  <text class="tws" x="912" y="406">allow:</text>
+  <text class="tws" x="912" y="426">*.composio.dev</text>
+
+  <!-- kits -> proxy -->
+  <line x1="798" y1="330" x2="892" y2="345" stroke="#1D63ED" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <line x1="798" y1="480" x2="892" y2="405" stroke="#1D63ED" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <text class="lbl" x="806" y="322">HTTPS</text>
+
+  <!-- secret -> proxy (key injected on the wire) -->
+  <path d="M278,430 L278,540 L977,540 L977,450" fill="none" stroke="#1D63ED" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrowBlue)"/>
+  <text class="lbl" x="300" y="560">COMPOSIO_API_KEY stays in the host secret store — delivered as an env var (cli) or injected on the wire as X-API-Key (mcp)</text>
+
+  <!-- ===================== COMPOSIO CLOUD ===================== -->
+  <rect class="cloud" x="1130" y="120" width="180" height="360"/>
+  <text class="hd" x="1150" y="152" fill="#9fc0ff">COMPOSIO CLOUD</text>
+
+  <rect x="1150" y="172" width="140" height="120" rx="10" fill="#133b70" stroke="#2a62b0"/>
+  <text class="tw"  x="1168" y="204">Composio</text>
+  <text class="tw"  x="1168" y="226">platform</text>
+  <text class="tws" x="1168" y="254">managed auth</text>
+  <text class="tws" x="1168" y="274">(OAuth / tokens)</text>
+
+  <rect x="1150" y="330" width="140" height="130" rx="10" fill="#133b70" stroke="#2a62b0"/>
+  <text class="tw"  x="1168" y="362">2000+ apps</text>
+  <text class="tws" x="1168" y="388">20,000+ tools</text>
+  <text class="tws" x="1168" y="412">GitHub · Slack</text>
+  <text class="tws" x="1168" y="432">Gmail · Notion</text>
+  <text class="tws" x="1168" y="452">Linear · …</text>
+
+  <!-- proxy -> composio -->
+  <line x1="1062" y1="340" x2="1130" y2="300" stroke="#5b6472" stroke-width="1.75" marker-end="url(#arrow)"/>
+  <!-- composio -> apps -->
+  <line x1="1220" y1="292" x2="1220" y2="330" stroke="#9fc0ff" stroke-width="1.75" marker-end="url(#arrow)"/>
+  <text class="lbl" x="1066" y="312" fill="#8893a5">brokers</text>
+
+  <!-- host run -> sandbox -->
+  <line x1="300" y1="210" x2="360" y2="200" stroke="#5b6472" stroke-width="1.75" marker-end="url(#arrow)"/>
+</svg>
