@@ -1,4 +1,4 @@
-# composio-cli
+# Sbx kit for Composio
 
 An sbx **mixin** kit that installs the [Composio Universal CLI][composio] into
 an agent sandbox. Once composed onto any workload (Claude Code, Codex, Gemini,
