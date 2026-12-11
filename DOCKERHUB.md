@@ -25,7 +25,7 @@ Claude Code's MCP client with zero secret on disk.
 Store the Composio API key once with sbx (never on the command line); the proxy
 injects it from the stored secret, so the key never enters the sandbox:
 
-    echo "$COMPOSIO_API_KEY" | sbx secret set -g composio
+    echo "$COMPOSIO_API_KEY" | sbx secret set composio
 
 Then launch an agent with a kit:
 
